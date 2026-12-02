@@ -2,9 +2,10 @@
 
 Things that need a real Windows computer, a real recording, a listener, a screen reader or a decision from the owner. Everything else is checked by `app\RUN CHECKS.bat`. Newest round first. Tick an item by deleting it, or write what you found under it.
 
-## A click on a button's words (2026-11-27, not yet in a build)
+## A click on a button's words (2026-11-27, in 1.0.0)
 
-- [ ] **Clicks on buttons are noted as buttons.** In the next build, record Tea Timer (or any program with plain buttons) with "Note where the mouse goes and where I click" ticked, and click Start and Stop. The recording's notes should say "button" and Start or Stop, not "text". Also try a menu item and a tab if a program at hand has them. The rule is tested only with made-up lists of items, not with what Windows really answers.
+- [ ] **Clicks on buttons are noted as buttons.** With 1.0.0 installed, record Tea Timer (or any program with plain buttons) with "Note where the mouse goes and where I click" ticked, and click Start and Stop. The recording's notes should say "button" and Start or Stop, not "text". Also try a menu item and a tab if a program at hand has them.
+  *Checked 2026-12-01 without clicking:* a real WPF window, kept off the screen, was asked for its accessibility tree the way the recorder asks (the control view, three steps up from each text item). The words of a plain button, a button holding a text block, a check box, a tab, a list item and a menu item each sit directly under their control, and words on their own sit under the window, so the rule names the control in each case and leaves plain words as text. A real click, where Windows itself says which item is under the pointer, is still to try.
 
 ## From the development list of 2026-11-15
 

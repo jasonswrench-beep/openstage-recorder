@@ -10,22 +10,22 @@ Whenever a new Windows installer is built, the checks pass, and the installer ha
 
 ## How
 
-1. Raise `RELEASE` in `app/tools/build_installer.py` to the new version, for example `0.1.0-alpha.4`. Check for updates compares it with the published releases (`UPDATE-CHECK.md`).
+1. Raise `RELEASE` in `app/tools/build_installer.py` to the new version, for example `1.0.1`, and the version in `app/package.json`, `app/package-lock.json`, `app/src-tauri/tauri.conf.json`, `app/src-tauri/Cargo.toml`, `app/core/Cargo.toml` and the two `Cargo.lock` files beside them. Check for updates compares `RELEASE` with the published releases (`UPDATE-CHECK.md`). Write the release's notes in `docs/release-notes/<release>.md`.
 2. Run the checks (`app/RUN CHECKS.bat`, `cargo test` in `app/core`, `app/src-tauri` and `capture`, `python -I app/tools/check_app_licences.py` and `capture/tools/check_rules.py`), commit, run `python -I app/tools/check_commit_identity.py` (the author, the committer and the message of every commit not yet pushed), and push the commit to `main` first.
 3. Tag that commit before anything is built (the owner's rule, 2026-11-17): `git tag v<release> <full commit hash>` and `git push origin refs/tags/v<release>`, with nothing uncommitted. Then build from a clean copy at that tag.
-4. On the owner's computer, signed in to the signing service, with the account's details in the environment (the top of `app/tools/sign_windows.py` names them): `python -I app/tools/build_installer.py --sign`. It stops on any problem. It writes `app/dist/release/OpenStage-Recorder-<release>-Setup.exe` and its `.sha256.txt`.
-5. Make the pre-release with exactly those two files, on the tag made in step 3 (`--verify-tag`, so a missing tag stops it instead of making a new one):
-   `gh release create v<release> --repo jasonswrench-beep/openstage-recorder --verify-tag --prerelease --title "OpenStage Recorder X.Y.Z alpha N" --notes-file <notes> <setup> <setup>.sha256.txt`
+4. On the owner's computer, double-click `BUILD SIGNED RECORDER RELEASE.bat` on the desktop (from 1.0.0 on; it is not in the repository, and names the release it builds near its top). It makes a clean copy of the tag in `C:\Dev\openstage-recorder-release`, checks that the copy is exactly the tagged commit with nothing changed, signs in to Azure (the owner signs in), and runs `python -I app/tools/build_installer.py --sign` there. It stops on any problem and ends with IT WORKED or IT DID NOT WORK and why. It writes `app/dist/release/OpenStage-Recorder-<release>-Setup.exe` and its `.sha256.txt` in that copy. The Recorder has no update key, so it asks for no password.
+5. Make the release with exactly those two files, on the tag made in step 3 (`--verify-tag`, so a missing tag stops it instead of making a new one), with the notes from `docs/release-notes/<release>.md` and the installer's size and SHA-256 added to them:
+   `gh release create v<release> --repo jasonswrench-beep/openstage-recorder --verify-tag --title "OpenStage Recorder X.Y.Z" --notes-file <notes> <setup> <setup>.sha256.txt`
    Pushing the tag starts the workflow, which only builds; it makes no draft.
 
 ## The rules it follows
 
 1. The commit the installer is built from is pushed and tagged first, before the build. The tag points at that exact commit. **A tag is never reused or moved**, apart from the two moves the owner asked for on 2026-11-17 (below).
-2. The version is the app's version number with `-alpha.N` while nobody has run the installer by hand, for example `v0.1.0-alpha.4`, the next number each time. (If the alpha rule stops fitting, change it here, with the owner.)
-3. It is a pre-release. The title is "OpenStage Recorder X.Y.Z alpha N".
+2. From 1.0.0 (the owner's Suite 1.0 rule of 2026-12-01: every OpenStage app's next signed release is 1.0.0), the version is a plain X.Y.Z, for example `v1.0.1`. The alpha releases before it were `v0.1.0-alpha.N`.
+3. From 1.0.0 it is a full release, not a pre-release. The title is "OpenStage Recorder X.Y.Z". (The alphas were pre-releases titled "OpenStage Recorder X.Y.Z alpha N".)
 4. Only two files are attached: the setup `.exe` and its `.sha256.txt`. Nothing else: not the portable zip, not logs.
 5. The notes are in plain words with no em dashes and no product names of other companies. They give the two file names, the full SHA-256, who signed it, what has NOT been tried, and the commit it was built from.
-6. After it is created, it is checked: that the tag points at the right commit, that GitHub's own SHA-256 of the installer is the one that was computed, that there are exactly two files, that it is a published pre-release, and that the downloaded copy is signed. The installer is downloaded back from GitHub and hashed. The owner is given the link and told what was checked.
+6. After it is created, it is checked: that the tag points at the right commit, that GitHub's own SHA-256 of the installer is the one that was computed, that there are exactly two files, that it is published (a full release from 1.0.0 on), and that the downloaded copy is signed. The installer is downloaded back from GitHub and hashed. The owner is given the link and told what was checked.
 7. Where a check cannot be done from where a session runs, the report says so plainly, and does not say it was done.
 
 ## Releases so far
@@ -54,4 +54,4 @@ The full list, every old commit beside its new one, with how to undo the move, i
 
 ## Drafts left from the old workflow
 
-The old workflow made a draft release each time a version tag was pushed. Four drafts with unsigned files are still on the Releases page (only the owner and collaborators can see drafts): `v0.1.0` (two), `v0.1.0-alpha.1` and `v0.1.0-alpha.3`. They were never published. Deleting them is the owner's to do, from the Releases page. The workflow no longer makes drafts.
+The old workflow made a draft release each time a version tag was pushed. Four drafts with unsigned files were left on the Releases page: `v0.1.0` (two), `v0.1.0-alpha.1` and `v0.1.0-alpha.3`. They were never published. At the owner's request they were deleted on 2026-12-01, by their release numbers so that the published releases on the same tags were not touched; all six tags were kept. The workflow no longer makes drafts.
