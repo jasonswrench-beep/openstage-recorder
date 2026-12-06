@@ -176,8 +176,12 @@ pub fn check(args: &[String]) -> Result<(), String> {
 mod tests {
     use super::*;
 
+    /// The arguments, with the Windows paths written here turned into Mac paths on a Mac (a leading C: dropped and
+    /// each backslash made a slash), so the same cases are tried on both.
     fn v(args: &[&str]) -> Vec<String> {
-        args.iter().map(|s| s.to_string()).collect()
+        args.iter()
+            .map(|s| if cfg!(windows) { s.to_string() } else { s.strip_prefix("C:").unwrap_or(s).replace('\\', "/") })
+            .collect()
     }
 
     const LIB: &str = r"C:\Videos\OpenStage Recorder";
