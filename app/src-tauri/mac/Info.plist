@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Added to the app's own Info.plist by the Mac build: the words the Mac shows when it asks to allow the microphone and the camera. -->
+<plist version="1.0">
+<dict>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>OpenStage Recorder records your voice when you choose a microphone for a recording.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>OpenStage Recorder records your camera when you turn the camera on for a recording.</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.video</string>
+</dict>
+</plist>

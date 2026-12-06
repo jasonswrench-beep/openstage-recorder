@@ -33,6 +33,7 @@ pub(crate) fn kill_tree(pid: u32) {
     }
     #[cfg(not(windows))]
     {
-        let _ = Command::new("kill").args(["-TERM", &pid.to_string()]).output();
+        // KILL, not TERM: on a Mac the recording program takes TERM as "stop and save", and this is the stop that must not wait.
+        let _ = Command::new("kill").args(["-KILL", &pid.to_string()]).output();
     }
 }

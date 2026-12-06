@@ -2,6 +2,20 @@
 
 Things that need a real Windows computer, a real recording, a listener, a screen reader or a decision from the owner. Everything else is checked by `app\RUN CHECKS.bat`. Newest round first. Tick an item by deleting it, or write what you found under it.
 
+## The Mac version (started 2026-12-06, not released)
+
+Needs a signed test build from the "Mac app" workflow (Actions, Mac app, Run workflow, tag box left empty) and an Apple silicon Mac with macOS 13 or later. `docs/recorder/MAC.md` says what the Mac asks to allow. Nothing below has been seen working yet.
+
+- [ ] **It opens.** Open the .dmg, drag OpenStage Recorder to Applications, open it. The Mac should not warn that it cannot check the app.
+- [ ] **A display.** Record the main display for about ten seconds. The Mac asks to allow screen recording first (then quit and reopen the Recorder). The video should be sharp and smooth.
+- [ ] **One window.** Record a window chosen from the list, then close that window while recording: the recording should stop by itself and keep what was recorded. Also try "Click a window": the click should not press anything in it, and Escape should cancel.
+- [ ] **Sound and camera.** Record with the microphone, the Mac's own sound (play a video) and the camera. All three should be in the recording, in step. The Mac asks for the microphone and the camera the first time.
+- [ ] **Interaction notes.** With "Note where the mouse goes and where I click" ticked, clicks should name the button clicked once Accessibility is allowed for the Recorder.
+- [ ] **The editor and a video.** Open the recording, make a cut and a caption, and make a video. The MP4 should play in QuickTime Player with the words sharp. Cancel during a long export should stop it and remove the half-made file.
+- [ ] **Keyboard and VoiceOver.** The whole app with the keyboard alone, and with VoiceOver on (Command+F5). Nothing has been heard with VoiceOver.
+- [ ] **Check for updates** on the Help tab gives an answer, not an error.
+- [ ] **A recording cut short.** Force-quit the Recorder while recording (Option+Command+Escape), open it again, and recover the recording.
+
 ## A click on a button's words (2026-11-27, in 1.0.0)
 
 - [ ] **Clicks on buttons are noted as buttons.** With 1.0.0 installed, record Tea Timer (or any program with plain buttons) with "Note where the mouse goes and where I click" ticked, and click Start and Stop. The recording's notes should say "button" and Start or Stop, not "text". Also try a menu item and a tab if a program at hand has them.

@@ -8,7 +8,7 @@
 //! highest published tag: vMAJOR.MINOR.PATCH, or with -alpha.N, -beta.N or -rc.N after it (a final release comes after its pre-releases).
 //! Pre-releases count, drafts never do. A copy not built by that script is told the newest published version.
 //! What is sent: nothing about the person or their recordings, only a request for the list with a plain name for the program.
-//! How: the request is made here, by Windows' own HTTPS code (WinHTTP), so the window itself still cannot reach the network (its content
+//! How: the request is made here, by Windows' own HTTPS code (WinHTTP), or on a Mac by the curl that is part of macOS, so the window itself still cannot reach the network (its content
 //! security policy allows only the app's own channel), and no web library is added to the program.
 //! Turning it off: OPENSTAGE_UPDATE_CHECK=off in the environment, or a file update-check.txt that says off, beside the program.
 
@@ -17,13 +17,13 @@ use std::path::Path;
 pub const RELEASES_API_HOST: &str = "api.github.com";
 pub const RELEASES_API_PATH: &str = "/repos/jasonswrench-beep/openstage-recorder/releases?per_page=30";
 pub const RELEASES_PAGE: &str = "https://github.com/jasonswrench-beep/openstage-recorder/releases";
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 const USER_AGENT: &str = "OpenStageRecorder-update-check";
 /// The most of an answer that is read.
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 const MOST: usize = 2 * 1024 * 1024;
 /// How long each part of the request may take: finding the server, connecting, sending, and waiting for the answer.
-#[cfg_attr(not(windows), allow(dead_code))]
+#[cfg_attr(not(any(windows, target_os = "macos")), allow(dead_code))]
 const TIMEOUT_MS: i32 = 15_000;
 
 /// The release this copy was built as, such as 0.1.0-alpha.4. Empty when it was not built by the installer script.
@@ -148,9 +148,75 @@ fn fetch_releases() -> Result<String, String> {
     winhttp::get(RELEASES_API_HOST, RELEASES_API_PATH)
 }
 
-#[cfg(not(windows))]
+/// On a Mac, the same request is made by the curl that comes with macOS (/usr/bin/curl, part of the system, so nothing is added to the
+/// program), with the same limits: HTTPS only, no redirects followed, no cookies, no settings file read, at most 2 MB, 15 seconds to connect.
+#[cfg(target_os = "macos")]
 fn fetch_releases() -> Result<String, String> {
-    Err("Checking for updates works only in the Windows program.".to_string())
+    mac_curl::get(RELEASES_API_HOST, RELEASES_API_PATH)
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
+fn fetch_releases() -> Result<String, String> {
+    Err("Checking for updates works only in the Windows and Mac programs.".to_string())
+}
+
+#[cfg(target_os = "macos")]
+mod mac_curl {
+    use super::{MOST, TIMEOUT_MS, USER_AGENT};
+    use std::process::Command;
+
+    const UNREACHABLE: &str =
+        "GitHub could not be reached. Check the internet connection, or look at the releases page later.";
+
+    /// GET https://host/path, and the answer as text. The status code is written after the answer, on a line of its own.
+    pub(super) fn get(host: &str, path: &str) -> Result<String, String> {
+        let seconds = (TIMEOUT_MS / 1000).to_string();
+        let out = Command::new("/usr/bin/curl")
+            .args([
+                "-q", // first, so no .curlrc is read
+                "--silent",
+                "--proto",
+                "=https",
+                "--max-redirs",
+                "0",
+                "--max-filesize",
+                &MOST.to_string(),
+                "--connect-timeout",
+                &seconds,
+                "--max-time",
+                "60",
+                "--user-agent",
+                USER_AGENT,
+                "--header",
+                "Accept: application/vnd.github+json",
+                "--write-out",
+                "\n%{http_code}",
+                &format!("https://{host}{path}"),
+            ])
+            .output()
+            .map_err(|_| UNREACHABLE.to_string())?;
+        if out.status.code() == Some(63) {
+            return Err("The list of releases was larger than expected, so it was not read.".into());
+        }
+        let text = String::from_utf8(out.stdout).map_err(|_| "The list of releases could not be read.".to_string())?;
+        let (body, status) = text.rsplit_once('\n').unwrap_or(("", text.as_str()));
+        let status: u32 = status.trim().parse().unwrap_or(0);
+        if status == 0 {
+            return Err(UNREACHABLE.to_string());
+        }
+        if status == 200 && !out.status.success() {
+            return Err("The list of releases did not arrive whole. Try again.".into());
+        }
+        if status != 200 {
+            return Err(format!(
+                "GitHub answered with an error ({status}). Try again later, or look at the releases page."
+            ));
+        }
+        if body.len() > MOST {
+            return Err("The list of releases was larger than expected, so it was not read.".into());
+        }
+        Ok(body.to_string())
+    }
 }
 
 #[cfg(windows)]

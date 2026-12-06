@@ -18,6 +18,10 @@ Whenever a new Windows installer is built, the checks pass, and the installer ha
    `gh release create v<release> --repo jasonswrench-beep/openstage-recorder --verify-tag --title "OpenStage Recorder X.Y.Z" --notes-file <notes> <setup> <setup>.sha256.txt`
    Pushing the tag starts the workflow, which only builds; it makes no draft.
 
+## The Mac version
+
+The Mac version (`MAC.md`) is built, signed and notarized on a GitHub Mac by the "Mac app" workflow, from the same tag, after step 3. It is started by hand (Actions, "Mac app", Run workflow, with the tag typed in) and attaches `OpenStage-Recorder-<release>-mac-apple-silicon.dmg` and its `.sha256` to the tag's **draft** release; it never publishes. The owner is asked before a release with a Mac file is published, as for any release. The version in `app/src-tauri/tauri.conf.json` and `Cargo.toml` must equal the tag, or the build stops.
+
 ## The rules it follows
 
 1. The commit the installer is built from is pushed and tagged first, before the build. The tag points at that exact commit. **A tag is never reused or moved**, apart from the two moves the owner asked for on 2026-11-17 (below).

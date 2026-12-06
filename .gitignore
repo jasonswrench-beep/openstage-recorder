@@ -43,3 +43,6 @@ app/portable/
 *.pem
 *.key
 !.env.example
+
+# The recording program, copied here by the Mac build as openstage-capture-aarch64-apple-darwin
+app/src-tauri/mac/openstage-capture-*

@@ -1,0 +1,36 @@
+# OpenStage Recorder on a Mac
+
+Started 2026-12-06, following `C:\Dev\Mac-Port-Research\MAC-PORT-PLAN.md` and the owner's answers of 2026-12-05. Apple silicon Macs only (arm64), macOS 13 or later. Nothing here has run on a real Mac yet: it builds, and its tests pass, on a GitHub Mac. What to try is in `TESTING-TODO.md`.
+
+## Where each part comes from
+
+* **The recording program** (`capture/`) has a Mac side, written first in `openstage-core` (commits `a2feb88`, `23c68d7`, `549e694` and `0b173c2` there) and copied here unchanged. It uses Apple's own frameworks through the objc2 bindings (Zlib OR Apache-2.0 OR MIT): ScreenCaptureKit for the screen, a window and the Mac's own sound; AVFoundation for the microphone, the camera, writing the MP4 and reading it back; Core Graphics event taps and the Accessibility tree for the interaction notes and for choosing a window by clicking it; Core Text and ImageIO for the export. FFmpeg is still not used. The crate keeps its old name, `openstage-capture-windows`.
+* **The app** (`app/`) needed little: Check for updates uses the curl that comes with macOS instead of Windows' HTTPS code (`UPDATE-CHECK.md`), and stopping a recording that will not stop uses `kill -KILL` (on a Mac the recording program takes a polite request to end as "stop and save").
+* **The bundle**: `app/src-tauri/tauri.mac.conf.json`, used only by the Mac build. It makes `OpenStage Recorder.app` and a `.dmg`. The recording program goes inside the app beside the app's own program (Tauri's "external binary"), so it is signed the same way and the app finds it where it finds it on Windows. `app/src-tauri/mac/Info.plist` has the words the Mac shows when it asks for the microphone and the camera; `app/src-tauri/mac/Entitlements.plist` lets both programs use the microphone and the camera under the hardened runtime.
+
+## What the Mac asks the person to allow
+
+| What | When | Where it is allowed |
+|---|---|---|
+| Screen and System Audio Recording | The first recording of a screen or a window, and recording the Mac's own sound | System Settings, Privacy and Security, Screen and System Audio Recording |
+| Microphone | The first recording with a microphone | Asked in a box the first time |
+| Camera | The first recording with the camera | Asked in a box the first time |
+| Accessibility | Interaction notes that name what was clicked, and choosing a window by clicking it | System Settings, Privacy and Security, Accessibility |
+| Input Monitoring | Interaction notes of keys, and Escape to cancel choosing a window | System Settings, Privacy and Security, Input Monitoring |
+
+Without Accessibility or Input Monitoring a recording still works: the notes leave out what they cannot see, and the recording program says so. A window can always be chosen from the list.
+
+## Differences from Windows, on purpose
+
+* In the interaction notes, Mac keys are written as their Windows equivalents, so a recording reads the same in OpenStage Author on either system. Command is written as the Windows key. A key pressed with Option that types a character (such as Option+E) is left out, as typed characters are. Nothing typed into a password field is noted.
+* The outline around a recorded region while recording, and choosing a region by dragging, are not on the Mac yet. The Recorder has the author type a region's numbers, so it does not need the second.
+
+## Building it
+
+GitHub builds it: `.github/workflows/mac.yml` ("Mac app").
+
+* Every push to `main` that changes the app or the recording program makes an **unsigned check build**: the tests, then the app, then a check that the recording program is inside it, is for Apple silicon and starts, and that the Info.plist has the microphone and camera words.
+* **Run workflow** with the tag box empty makes a **signed and notarized test build** of `main`, kept on the run's page as `OpenStage-Recorder-test-<commit>-mac-apple-silicon.dmg`. No release is touched.
+* **Run workflow** with a release tag makes a signed, notarized build of exactly that tag and attaches it to that tag's **draft** release (making a draft if there is none). It never publishes, and never changes a published release. The owner is asked before any Mac release is published (`RELEASING.md`).
+
+Signing uses the four repository secrets `APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`, `APPLE_ID` and `APPLE_PASSWORD` (set 2026-12-05). The signing identity and team ID (5TXPT7BQN2) are read from the certificate. The release build sets `OPENSTAGE_RELEASE` from the tag, so Check for updates knows which release the copy is.
