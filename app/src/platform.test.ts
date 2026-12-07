@@ -12,7 +12,7 @@ test("a Mac's web view is found from its user agent, and Node and Windows are no
   assert.equal(onMac({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)" }), true);
   assert.equal(onMac({ userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Edg/131.0" }), false);
   assert.equal(onMac({ userAgent: "Node.js/22" }), false);
-  assert.equal(onMac(undefined), false);
+  assert.equal(onMac({}), false);
 });
 
 test("the keys that work from any program are Control on a Mac, and unchanged elsewhere", () => {
