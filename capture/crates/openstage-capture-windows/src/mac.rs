@@ -190,6 +190,10 @@ impl Platform for MacPlatform {
         Ok(Box::new(source))
     }
 
+    fn show_region_outline(&self, display: &DisplayInfo, region: &crate::Region) -> Option<crate::Outline> {
+        crate::mac_region::show_outline(display, region)
+    }
+
     fn pick_window(&self, wait: Duration) -> Result<crate::WindowPick, ScreenError> {
         crate::mac_pick_window::pick_window(wait)
     }

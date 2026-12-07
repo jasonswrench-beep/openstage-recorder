@@ -39,6 +39,8 @@ mod mac_pick_window;
 #[cfg(target_os = "macos")]
 mod mac_pictures;
 #[cfg(target_os = "macos")]
+mod mac_region;
+#[cfg(target_os = "macos")]
 mod mac_setup;
 #[cfg(target_os = "macos")]
 mod mac_text;
@@ -171,16 +173,36 @@ pub use win_console::{cancel_requested, install as install_cancel_handler, insta
 pub use win_pictures::WindowsPictures;
 #[cfg(windows)]
 pub use win_region::pick_region;
+#[cfg(target_os = "macos")]
+pub use mac_region::pick_region;
 #[cfg(windows)]
 pub use win_text::WindowsText;
 pub use window::{choose_window, fit_into, number_windows, recording_size, FittedSource, WindowInfo};
 pub use yuv::{crop_top_left, nv12_to_bgra, Matrix, PictureReader};
 
-/// Let the author choose a rectangle of a display by dragging it, and by typing four numbers. Only works
-/// on Windows.
-#[cfg(not(windows))]
+/// Let the author choose a rectangle of a display by dragging it, and by typing four numbers. Works on
+/// Windows and on a Mac.
+#[cfg(not(any(windows, target_os = "macos")))]
 pub fn pick_region(_display: &DisplayInfo, _number: u32, _initial: Option<Region>) -> Result<PickOutcome, String> {
-    Err("Choosing a region on the screen only works on Windows.".to_string())
+    Err("Choosing a region on the screen only works on Windows and on a Mac.".to_string())
+}
+
+/// The `region-outline` command, which only a recording on a Mac starts: show the frame round `region` of
+/// Display `display` until this program's input is closed. A Mac draws windows only from a program's main
+/// thread, and a recording's main thread is busy, so the frame is shown by a second copy of the program.
+pub fn run_region_outline(display: u32, region: &str) -> Result<(), String> {
+    let region = Region::parse(region)?;
+    let displays = system_platform().list_displays().map_err(|e| e.to_string())?;
+    let display = displays.iter().find(|d| d.number == display).ok_or_else(|| format!("There is no Display {display}."))?;
+    #[cfg(target_os = "macos")]
+    {
+        mac_region::run_region_outline(display, &region)
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = (display, region);
+        Err("The frame round a region is shown this way only on a Mac.".to_string())
+    }
 }
 pub use report::{summarize, OutputMove, PictureWork, RecordingReport, TrackReport};
 pub use setup::{run_setup_check, run_setup_check_with, system_facts, Access, SetupOptions, SystemFacts};

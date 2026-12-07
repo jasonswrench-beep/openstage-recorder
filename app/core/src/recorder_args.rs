@@ -70,6 +70,7 @@ const COMMANDS: &[(&str, &[Opt])] = &[
     ("probe", &[]),
     ("windows", &[]),
     ("pick-window", &[("--timeout-ms", Takes::Number, false)]),
+    ("pick-region", &[("--display", Takes::Number, false), ("--region", Takes::Region, false)]),
     ("setup-check", &[("--dir", Takes::Folder, false)]),
 ];
 
@@ -266,6 +267,7 @@ mod tests {
             v(&["probe"]),
             v(&["windows"]),
             v(&["pick-window", "--timeout-ms", "30000"]),
+            v(&["pick-region", "--display", "2", "--region", "0,0,1280,720"]),
             v(&["setup-check"]),
             v(&["setup-check", "--dir", LIB]),
         ] {
@@ -311,6 +313,8 @@ mod tests {
             v(&["probe", "--plain"]),
             v(&["setup-check", "--dir", "relative"]),
             v(&["pick-window", "--timeout-ms", "soon"]),
+            v(&["pick-region", "--region", "0,0,1280"]),
+            v(&["pick-region", "--out", "C:\\x.txt"]),
         ] {
             let said = check(&bad).expect_err(&format!("{bad:?} should be refused"));
             assert!(said.starts_with("The recorder was not started: "), "{said}");

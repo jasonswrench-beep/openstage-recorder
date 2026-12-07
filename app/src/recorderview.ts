@@ -116,6 +116,7 @@ export function mountRecorderView(host: HTMLElement, opts: RecorderViewOptions):
   const windowSel = h("select", { id: id("window"), class: "os-cl-input" }, h("option", { value: "" }, "No window chosen yet"));
   const findWindows = h("button", { type: "button", class: "os-cl-button" }, "Look for windows");
   const pickWindow = h("button", { type: "button", class: "os-cl-button" }, "Pick a window by clicking it");
+  const dragRegion = h("button", { type: "button", class: "os-cl-button" }, "Choose it by dragging on the screen");
   const region = (key: string, label: string, value: string) => {
     const input = h("input", { type: "text", id: id(`region-${key}`), class: "os-cl-input", inputmode: "numeric", size: "6", value });
     return { input, field: h("div", { class: "os-cl-field os-cl-field-inline" }, h("label", { for: id(`region-${key}`) }, label), input) };
@@ -176,7 +177,9 @@ export function mountRecorderView(host: HTMLElement, opts: RecorderViewOptions):
   const windowGroup = h("div", { class: "rv-sub" }, field(id("window"), "Which window", windowSel, [findWindows, document.createTextNode(" "), pickWindow]),
     h("p", { class: "rv-note" }, "Or press Pick a window by clicking it, then click the window you want. The click only chooses the window, and nothing in it is pressed. This window goes out of the way first, and comes back after. Press Escape to cancel."));
   const regionGroup = h("div", { class: "rv-sub" }, h("p", { class: "rv-note" }, "Choose which screen above, then the part of it, in pixels, counted from the top left corner. It must be at least 64 by 64."),
-    h("div", { class: "os-cl-fields" }, left.field, top.field, width.field, height.field));
+    h("div", { class: "os-cl-fields" }, left.field, top.field, width.field, height.field),
+    h("p", {}, dragRegion),
+    h("p", { class: "rv-note" }, "Or press Choose it by dragging on the screen: the screen is dimmed, and you drag the part you want, or move it with the arrow keys and change its size with Shift and the arrow keys. Return uses it and fills in the numbers above; Escape cancels. This window goes out of the way first, and comes back after."));
   /** A numbered step: a group named by its words (the number is only to look at). */
   const step = (n: number, legend: string, ...kids: Node[]) =>
     h("fieldset", { class: "rv-fieldset rv-step" }, h("legend", {}, h("span", { class: "rv-step-number", "aria-hidden": "true" }, String(n)), legend), ...kids);
@@ -655,6 +658,44 @@ export function mountRecorderView(host: HTMLElement, opts: RecorderViewOptions):
     pickWindow.focus();
   }
   pickWindow.addEventListener("click", () => { if (pickWindow.getAttribute("aria-disabled") !== "true") void pickByClicking(); });
+
+  /** Choose the part of the screen by dragging: the recorder shows its picker on the chosen screen, this window steps aside, and the numbers it chose fill the four boxes (or it says why none). */
+  async function pickRegionByDragging(): Promise<void> {
+    if (busyQuery || !usable || c.busy) { say([c.busy ? "A recording is going, so the part of the screen cannot be chosen now." : usable ? "Already looking." : "The recording program was not found."]); return; }
+    busyQuery = true;
+    dragRegion.setAttribute("aria-disabled", "true");
+    say(["Drag the part of the screen you want to record. This window goes out of the way first. Press Return to use it, or Escape to cancel."]);
+    showSetup();
+    const typed = [left, top, width, height].map((f) => f.input.value.trim());
+    const args = ["pick-region", "--display", String(Number(display.value) || 1)];
+    if (typed.every((v) => /^\d{1,6}$/.test(v))) args.push("--region", typed.join(","));
+    let chosen: string[] | undefined;
+    let why = "";
+    let words = "";
+    await b.windowMinimize().catch(() => undefined);
+    // No time limit of its own: the author may take a while. Ten minutes at most.
+    const job = await runOneShot(b, args, (line) => {
+      const f = parseFinding(line);
+      if (!f || f.check !== "region-chosen") return;
+      if (!f.ok) { why = f.message; return; }
+      const numbers = /--region (\d+),(\d+),(\d+),(\d+)/.exec(f.message);
+      if (numbers) { chosen = numbers.slice(1, 5); words = f.message.replace(/ To record it, use --region [\d,]+\./, ""); }
+    }, 600_000);
+    await b.windowRestore().catch(() => undefined);
+    busyQuery = false;
+    dragRegion.removeAttribute("aria-disabled");
+    if (chosen !== undefined) {
+      [left, top, width, height].forEach((f, i) => { f.input.value = chosen![i] ?? f.input.value; });
+      say([`${words !== "" ? words : "The part of the screen is chosen."} The numbers are filled in above.`]);
+      showSetup();
+      left.input.focus();
+      return;
+    }
+    say([why !== "" ? why : job.problem !== "" ? `No part of the screen was chosen. ${job.problem}` : "No part of the screen was chosen."]);
+    showSetup();
+    dragRegion.focus();
+  }
+  dragRegion.addEventListener("click", () => { if (dragRegion.getAttribute("aria-disabled") !== "true") void pickRegionByDragging(); });
 
   async function runCheck(): Promise<void> {
     if (!usable || checking || c.busy) { say([c.busy ? "A recording is going, so the check waits until it is over." : "The recording program was not found."]); return; }

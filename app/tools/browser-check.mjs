@@ -1520,6 +1520,34 @@ await check("when no window is clicked, or Escape is pressed, it says so, brings
   assertEqual((await page.evaluate(() => window.__openstageStandIn.windowCalls)).filter((c) => c === "restore").length, 2, "the window came back both times");
 });
 
+// ---- Choosing the part of the screen by dragging ----
+
+await check("Choose it by dragging steps the window aside, starts from the typed numbers on the chosen screen, fills in the numbers chosen and puts the focus on the first", async (page, t) => {
+  await page.locator('input[id$="-target-region"]').check();
+  const drag = page.getByRole("button", { name: "Choose it by dragging on the screen" });
+  await drag.focus();
+  await t.key("Enter");
+  await t.waitSaid(/Chosen: 800 by 600 at 100, 50 of Display 1\. The numbers are filled in above\./);
+  assertEqual(await page.evaluate(() => window.__openstageStandIn.windowCalls), ["minimize", "restore"], "the window stepped aside and came back");
+  const values = await Promise.all(["left", "top", "width", "height"].map((k) => page.locator(`input[id$="-region-${k}"]`).inputValue()));
+  assertEqual(values, ["100", "50", "800", "600"], "the numbers chosen are in the boxes");
+  assertEqual(await t.focusLabel(), "Pixels from the left of the screen", "the focus is on the first number");
+  const args = await page.evaluate(() => window.__openstageStandIn.started.find((a) => a[0] === "pick-region"));
+  assertEqual(args.slice(0, 3), ["pick-region", "--display", "1"], "the recorder is told which screen");
+  assertEqual(args[args.indexOf("--region") + 1], "0,0,1280,720", "it starts from the numbers already typed");
+  assertEqual(await drag.getAttribute("aria-disabled"), null, "the button is ready to be used again");
+});
+
+await check("when the picker is closed without choosing, it says so, brings the window back, keeps the numbers and keeps the focus on the button", async (page, t) => {
+  await page.locator('input[id$="-target-region"]').check();
+  await page.evaluate(() => { window.__openstageStandIn.pick = "cancel"; });
+  await page.getByRole("button", { name: "Choose it by dragging on the screen" }).click();
+  await t.waitSaid(/The picker was closed without choosing, so no region was chosen\./);
+  assertEqual(await page.locator('input[id$="-region-width"]').inputValue(), "1280", "the typed numbers stay");
+  assertEqual(await t.focusLabel(), "Choose it by dragging on the screen", "the focus stays on the button to try again");
+  assertEqual((await page.evaluate(() => window.__openstageStandIn.windowCalls)).filter((c) => c === "restore").length, 1, "the window came back");
+});
+
 await check("Pick a window by clicking it says why it cannot work without the recording program, and does not put the window away for nothing", async (page, t) => {
   await page.locator('input[id$="-target-window"]').check();
   await page.getByRole("button", { name: "Pick a window by clicking it" }).click();

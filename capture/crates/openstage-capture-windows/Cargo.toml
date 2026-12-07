@@ -76,6 +76,8 @@ objc2-core-audio-types = "0.3"
 objc2-application-services = "0.3"
 objc2-core-text = "0.3"
 objc2-image-io = "0.3"
+# The frame round a region while recording, and choosing a region by dragging (src/mac_region.rs). MIT OR Apache-2.0 (or Zlib), the same objc2 family as above.
+objc2-app-kit = "0.3"
 
 [dev-dependencies]
 openstage-capture-protocol = { path = "../openstage-capture-protocol" }

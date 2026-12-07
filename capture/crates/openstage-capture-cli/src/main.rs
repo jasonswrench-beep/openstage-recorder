@@ -188,9 +188,18 @@ enum Cmd {
         #[arg(long)]
         plain: bool,
     },
+    /// Shows the frame round a recorded region on a Mac until this program's input closes. Started by a recording;
+    /// not for people to run.
+    #[command(hide = true)]
+    RegionOutline {
+        #[arg(long)]
+        display: u32,
+        #[arg(long)]
+        region: String,
+    },
     /// Choose the part of a display to record: drag a rectangle with corner handles on the dimmed screen,
     /// or type its four numbers in a small window (which works with the keyboard and a screen reader).
-    /// Prints the numbers `--region` takes. Windows only.
+    /// Prints the numbers `--region` takes. On Windows and on a Mac.
     PickRegion {
         /// Which display to choose from (1 is the main display).
         #[arg(long, default_value_t = 1)]
@@ -1289,6 +1298,13 @@ fn main() -> ExitCode {
             let all_fine = run_setup_check(&SetupOptions { dir }, &mut |c| emit_check(plain, c));
             finish_checks(plain, all_fine)
         }
+        Cmd::RegionOutline { display, region } => match openstage_capture_windows::run_region_outline(display, &region) {
+            Ok(()) => ExitCode::SUCCESS,
+            Err(message) => {
+                eprintln!("{message}");
+                ExitCode::FAILURE
+            }
+        },
         Cmd::PickRegion { display, region, out, plain } => {
             if !plain {
                 hello();

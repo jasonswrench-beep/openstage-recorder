@@ -200,6 +200,18 @@ class PretendRecorder {
           }
         }, 60);
         break;
+      case "pick-region":
+        this.later(() => {
+          if (this.pick === "window") {
+            const display = Number(opt("--display") ?? "1") || 1;
+            this.emit({ event: "check", check: "region-chosen", ok: true, message: `Chosen: 800 by 600 at 100, 50 of Display ${display}. To record it, use --region 100,50,800,600.` });
+            this.end(0);
+          } else {
+            this.emit({ event: "check", check: "region-chosen", ok: false, message: "The picker was closed without choosing, so no region was chosen." });
+            this.end(1);
+          }
+        }, 60);
+        break;
       case "setup-check":
         this.later(() => {
           for (const [check, message] of SETUP_CHECKS) this.emit({ event: "check", check, ok: true, message });
