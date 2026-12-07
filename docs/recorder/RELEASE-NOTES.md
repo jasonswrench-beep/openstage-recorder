@@ -1,8 +1,12 @@
 # OpenStage Recorder: what each release changed
 
-A light, free screen recorder for Windows, with a simple editor. The alphas were pre-releases; from 1.0.0 each release is a full release, with its notes in `docs/release-notes/<version>.md`. Each release page gives its setup file, the setup's SHA-256, who signed it, and the commit it was built from (`RELEASING.md` says how a release is made).
+A light, free screen recorder for Windows and, from 1.1.0, Apple silicon Macs, with a simple editor. The alphas were pre-releases; from 1.0.0 each release is a full release, with its notes in `docs/release-notes/<version>.md`. Each release page gives its setup file, the setup's SHA-256, who signed it, and the commit it was built from (`RELEASING.md` says how a release is made).
 
-## 1.0.0 (tagged 2026-12-01, not built yet)
+## 1.1.0 (tagged 2026-12-07)
+
+The first version for Apple silicon Macs (macOS 13 or later), built, signed and notarized on a GitHub Mac from the same tag as the Windows setup. Also, on both systems: a part of the screen can be chosen by dragging on it, a recording recovered after a crash no longer keeps an empty piece, and the recording program is the core's capture-v0.2.0. Its notes are in `docs/release-notes/1.1.0.md`.
+
+## 1.0.0 (tagged 2026-12-01)
 
 The first release that is not an alpha, under the owner's Suite 1.0 rule. The same program as alpha 5, with two changes: a click on a button's words is noted as the button, not as "text" (found with a real recording in OpenExplainer's test of 2026-11-26), and the window's libraries url and cookie brought up to date for two published advisories. Its notes are in `docs/release-notes/1.0.0.md`.
 
