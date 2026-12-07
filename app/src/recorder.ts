@@ -6,6 +6,8 @@
 // page works with, the keys that start and stop a recording while another program has the focus, and the checks on those keys that
 // can be made before the system is asked to register them.
 
+import { IS_MAC } from "./platform.ts";
+
 /** How a recorder run ended. */
 export interface StreamExit {
   /** The program's exit code, or null if it did not end normally. */
@@ -84,10 +86,17 @@ const SCREEN_READER_KEYS = new Set(["insert", "ins", "capslock", "caps", "numpad
  * start with, so a recording key that uses one could stop those commands working just when an author who uses a screen reader needs them.
  * Windows keeps most combinations with the Windows key.
  */
-export function keyWarning(keys: string): string | null {
+export function keyWarning(keys: string, mac = IS_MAC): string | null {
   const parts = normalizeKeys(keys).split("+");
   if (parts.some((p) => SCREEN_READER_KEYS.has(p))) {
     return "Insert and Caps Lock are the keys NVDA, JAWS and Narrator use for their own commands. Using one here could stop those commands working while you record. Choose another key.";
+  }
+  if (mac) {
+    // VoiceOver's own commands start with Control and Option held together.
+    if (parts.includes("ctrl") && parts.includes("alt")) {
+      return "Control and Option held together are the keys VoiceOver uses for its own commands. Using them here could stop a VoiceOver command working while you record. Choose another combination.";
+    }
+    return null;
   }
   if (parts.includes("win")) {
     return "Windows keeps most combinations that use the Windows key for itself, so this one may not work. Choose Ctrl, Alt or Shift instead.";

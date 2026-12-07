@@ -107,6 +107,7 @@ import {
 } from "../../capture-edit/src/index.ts";
 import { snapTargets, snapTo } from "./snap.ts";
 import { WEBCAM_SIZES, WEBCAM_WHERES, webcamChoice, webcamRect, type WebcamSize, type WebcamWhere } from "./webcam-place.ts";
+import { keyWords } from "./keywords.ts";
 
 /** What a command says back: a sentence for the author, and whether it worked. */
 export interface Outcome {
@@ -1166,7 +1167,7 @@ export class EditSession {
     const from = this.#stretchFrom;
     const to = this.#stretchTo;
     if (from !== undefined && to !== undefined) {
-      return ` The stretch to remove runs from ${describeTime(from)} to ${describeTime(to)}, ${describeLength(to - from)}. X removes it and leaves a gap; Shift+X removes it and closes the gap; Alt+X clears the marks.`;
+      return ` The stretch to remove runs from ${describeTime(from)} to ${describeTime(to)}, ${describeLength(to - from)}. X removes it and leaves a gap; Shift+X removes it and closes the gap; ${keyWords("Alt+X")} clears the marks.`;
     }
     return from !== undefined ? " Now move the playhead to where the stretch ends and press O." : to !== undefined ? " Now move the playhead to where the stretch starts and press I." : "";
   }

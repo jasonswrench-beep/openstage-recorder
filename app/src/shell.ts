@@ -6,6 +6,7 @@
 import { h } from "../../capture-timeline/src/dom.ts";
 import type { Phase } from "./capturesession.ts";
 import type { QuickPhase } from "./quickrecord.ts";
+import { hotkeyWords, IS_MAC, keyWords } from "./platform.ts";
 import { DEFAULT_HOTKEYS } from "./recorder.ts";
 import { pageButtonText, parseUpdateAnswer, releaseWords } from "./updates.ts";
 
@@ -122,19 +123,24 @@ export function aboutSection(u?: Pick<UpdateChecks, "recorderRelease">): HTMLEle
 }
 
 /** The Help tab: the keys, in two tables, a few words about the app, Check for updates, and About. */
+const WINDOWS_KEYS_NOTE = "A key another program already uses cannot work: the recorder says so when it starts, Settings says so for the start key, and the buttons always work. If closing the window keeps OpenStage Recorder in the notification area (a choice in Settings), Windows+B goes to the notification area from the keyboard, and Quit in its icon's menu ends it.";
+
+/** The same note on a Mac: the F keys of a Mac laptop need fn, and the recorder's icon is in the menu bar, not a notification area. */
+export const MAC_KEYS_NOTE = "A key another program already uses cannot work: the recorder says so when it starts, Settings says so for the start key, and the buttons always work. On a Mac laptop's keyboard, hold fn as well to press F9 to F12, unless the Keyboard part of System Settings is set to use them as standard function keys. If closing the window keeps OpenStage Recorder in the menu bar (a choice in Settings), Control+F8 goes to the menu bar's icons from the keyboard (with Keyboard navigation on in System Settings), and Quit in its icon's menu ends it.";
+
 export function helpScreen(updates?: UpdateChecks): HTMLElement {
-  const table = (caption: string, rows: readonly { keys: string; does: string }[]) =>
+  const table = (caption: string, rows: readonly { keys: string; does: string }[], words: (keys: string) => string) =>
     h("table", { class: "app-keys" },
       h("caption", {}, caption),
       h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Keys"), h("th", { scope: "col" }, "What they do"))),
-      h("tbody", {}, ...rows.map((r) => h("tr", {}, h("td", {}, r.keys), h("td", {}, r.does)))));
+      h("tbody", {}, ...rows.map((r) => h("tr", {}, h("td", {}, words(r.keys)), h("td", {}, keyWords(r.does))))));
   return h("div", { class: "rv-section app-help" },
     h("h2", { id: "help-title" }, "Help"),
     h("p", { class: "rv-note" }, "OpenStage Recorder records your screen, your voice and the computer's sound, with an optional webcam, and has a simple editor for what you record. Everything stays on this computer: there is no account and your recordings are never sent anywhere. The only time it goes online is when you press Check for updates, below. It is free and open source (Apache 2.0)."),
-    table("While recording, from any program", recordingKeys()),
-    table("When no recording is going, from any program", startKeys()),
-    table("In this window", WINDOW_KEYS),
-    h("p", { class: "rv-note" }, "A key another program already uses cannot work: the recorder says so when it starts, Settings says so for the start key, and the buttons always work. If closing the window keeps OpenStage Recorder in the notification area (a choice in Settings), Windows+B goes to the notification area from the keyboard, and Quit in its icon's menu ends it."),
+    table("While recording, from any program", recordingKeys(), (k) => hotkeyWords(k)),
+    table("When no recording is going, from any program", startKeys(), (k) => hotkeyWords(k)),
+    table("In this window", WINDOW_KEYS, (k) => keyWords(k)),
+    h("p", { class: "rv-note" }, IS_MAC ? MAC_KEYS_NOTE : WINDOWS_KEYS_NOTE),
     ...(updates ? [updatesSection(updates)] : []),
     aboutSection(updates));
 }

@@ -21,6 +21,7 @@ import { FULL, keepShape, type Item, type Rect } from "../../capture-edit/src/in
 import type { Announcer } from "./announcer.ts";
 import { h } from "./dom.ts";
 import type { EditSession } from "./session.ts";
+import { keyWords } from "./keywords.ts";
 
 export interface PictureEditing {
   /** Start (or stop) drawing a zoom with the pointer. Says what to do. */
@@ -117,7 +118,7 @@ export function attachPictureEditing(options: PictureEditingOptions): PictureEdi
       shown = "";
       return;
     }
-    const label = `Frame of the ${item.kind === "zoom" ? "zoom" : item.kind} "${item.name}". Arrow keys move it, Alt with the arrow keys resizes it, Shift makes the steps larger.`;
+    const label = keyWords(`Frame of the ${item.kind === "zoom" ? "zoom" : item.kind} "${item.name}". Arrow keys move it, Alt with the arrow keys resizes it, Shift makes the steps larger.`);
     const signature = `${item.id}|${JSON.stringify(rect)}|${zoom.x},${zoom.y},${zoom.width},${zoom.height}|${stage.offsetWidth}`;
     if (signature === shown) return;
     shown = signature;

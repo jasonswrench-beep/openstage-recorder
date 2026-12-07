@@ -44,6 +44,7 @@ import { contentMs, fitScale, mostScale, msAtX, navigate, scaleAtSlider, sliderO
 import type { MediaLibrary } from "./project.ts";
 import type { DragKind, EditSession, Outcome } from "./session.ts";
 import { createThumbnails, momentFor, TILE_PX } from "./thumbnails.ts";
+import { ariaWords, keyWords } from "./keywords.ts";
 
 export interface TimelineOptions {
   /** Where messages are said. Without it the panel makes its own line at the top. */
@@ -152,7 +153,7 @@ export function mountTimeline(container: HTMLElement, session: EditSession, opti
     const command = commandOf(commandId);
     const b = h(
       "button",
-      { type: "button", class: "os-tl-tool", tabindex: -1, "data-command": commandId, title: `${command?.label ?? label} (${command?.key ?? ""})`, "aria-keyshortcuts": command?.aria },
+      { type: "button", class: "os-tl-tool", tabindex: -1, "data-command": commandId, title: `${command?.label ?? label} (${keyWords(command?.key ?? "")})`, "aria-keyshortcuts": command ? ariaWords(command.aria) : undefined },
       drawing,
       h("span", { class: "os-tl-tool-label" }, label),
     );
@@ -421,8 +422,8 @@ export function mountTimeline(container: HTMLElement, session: EditSession, opti
       b.setAttribute("aria-disabled", value ? "true" : "false");
       if (title !== undefined) b.title = title;
     };
-    off("undo", !session.canUndo, session.undoLabel === undefined ? "Undo (Ctrl+Z)" : `Undo ${session.undoLabel} (Ctrl+Z)`);
-    off("redo", !session.canRedo, session.redoLabel === undefined ? "Redo (Ctrl+Y)" : `Redo ${session.redoLabel} (Ctrl+Y)`);
+    off("undo", !session.canUndo, keyWords(session.undoLabel === undefined ? "Undo (Ctrl+Z)" : `Undo ${session.undoLabel} (Ctrl+Z)`));
+    off("redo", !session.canRedo, keyWords(session.redoLabel === undefined ? "Redo (Ctrl+Y)" : `Redo ${session.redoLabel} (Ctrl+Y)`));
     off("paste", !session.canPaste);
     off("remove-gap", !session.stretchReady);
     off("remove-close", !session.stretchReady);
@@ -467,7 +468,7 @@ export function mountTimeline(container: HTMLElement, session: EditSession, opti
     { class: "os-cl-help" },
     h("summary", {}, "Keyboard shortcuts for the timeline"),
     h("p", {}, "Letters work when a clip, a grip or the playhead has focus, not inside a text box. Split, trim, delete and mute act on every chosen clip."),
-    h("dl", {}, ...helpRows.flatMap(([keys, what]) => [h("dt", {}, keys), h("dd", {}, what)])),
+    h("dl", {}, ...helpRows.flatMap(([keys, what]) => [h("dt", {}, keyWords(keys)), h("dd", {}, keyWords(what))])),
   );
 
   const timeField = h("div", { class: "os-cl-field os-cl-field-inline os-tl-timefield" }, h("label", { for: `${id}-time` }, "Playhead time"), timeInput);

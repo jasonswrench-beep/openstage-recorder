@@ -10,6 +10,7 @@
 import { h, nextId } from "../../capture-timeline/src/dom.ts";
 import type { RecorderBackend } from "./backend.ts";
 import type { RecorderController } from "./capturecontroller.ts";
+import { hotkeyWords, putAwayPlace } from "./platform.ts";
 import { DEFAULT_HOTKEYS, type HotkeyBinding, type HotkeyResult } from "./recorder.ts";
 
 /** The key that starts a quick recording from any program. */
@@ -41,15 +42,16 @@ export function closeDecision(choices: BackgroundChoices, trayPresent: boolean, 
 
 /** The sentence under the start key's box, from what the system said when the key was registered (or not yet). */
 export function startKeyWords(enabled: boolean, result: HotkeyResult | null, recording: boolean): string {
-  if (!enabled) return `Off. When it is on, ${START_KEY.keys} starts a quick recording from any program, with the choices on the Record screen.`;
-  if (recording) return `On. While a recording is going, ${START_KEY.keys} does nothing; the keys for pause, stop and start again work instead.`;
-  if (result === null) return `On. Setting up ${START_KEY.keys}...`;
-  if (!result.ok) return `${START_KEY.keys} could not be used: ${result.message} Quick record on the Record screen and in the icon's menu still work.`;
-  return `On. ${START_KEY.keys} starts a quick recording from any program: this window goes to the taskbar, the countdown runs, and ${stopKeys()} stops it and makes the video.`;
+  const start = hotkeyWords(START_KEY.keys);
+  if (!enabled) return `Off. When it is on, ${start} starts a quick recording from any program, with the choices on the Record screen.`;
+  if (recording) return `On. While a recording is going, ${start} does nothing; the keys for pause, stop and start again work instead.`;
+  if (result === null) return `On. Setting up ${start}...`;
+  if (!result.ok) return `${start} could not be used: ${result.message} Quick record on the Record screen and in the icon's menu still work.`;
+  return `On. ${start} starts a quick recording from any program: this window goes to ${putAwayPlace()}, the countdown runs, and ${stopKeys()} stops it and makes the video.`;
 }
 
 function stopKeys(): string {
-  return DEFAULT_HOTKEYS.find((k) => k.id === "stop")?.keys ?? "Ctrl+Shift+F11";
+  return hotkeyWords(DEFAULT_HOTKEYS.find((k) => k.id === "stop")?.keys ?? "Ctrl+Shift+F11");
 }
 
 /** The sentence under the close box. */
@@ -158,7 +160,7 @@ export function mountBackgroundSettings(host: HTMLElement, opts: BackgroundSetti
   showTray();
   const card = h("section", { class: "rv-section app-background", "aria-labelledby": "background-title" },
     h("h2", { id: "background-title" }, "With the window out of the way"),
-    h("div", { class: "os-cl-field" }, h("label", { class: "os-cl-check", for: keyId }, keyBox, ` Start a quick recording with ${START_KEY.keys} from any program`)),
+    h("div", { class: "os-cl-field" }, h("label", { class: "os-cl-check", for: keyId }, keyBox, ` Start a quick recording with ${hotkeyWords(START_KEY.keys)} from any program`)),
     keyNote,
     h("div", { class: "os-cl-field" }, h("label", { class: "os-cl-check", for: trayId }, trayBox, " Closing the window keeps OpenStage Recorder in the notification area")),
     trayNote);

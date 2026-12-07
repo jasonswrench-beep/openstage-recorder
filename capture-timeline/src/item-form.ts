@@ -15,6 +15,7 @@ import type { Item, Rect } from "../../capture-edit/src/index.ts";
 import { Announcer } from "./announcer.ts";
 import { h, nextId } from "./dom.ts";
 import type { EditSession, Outcome } from "./session.ts";
+import { keyWords } from "./keywords.ts";
 
 export interface ItemFormPanel {
   readonly element: HTMLElement;
@@ -160,7 +161,7 @@ export function mountItemForm(container: HTMLElement, session: EditSession, opti
     input.addEventListener("change", commit);
     (input as HTMLElement).addEventListener("keydown", (e) => {
       const multiline = boxOptions.multiline === true;
-      if (e.key === "Enter" && (!multiline || e.ctrlKey)) {
+      if (e.key === "Enter" && (!multiline || e.ctrlKey || e.metaKey)) {
         e.preventDefault();
         commit();
       } else if (e.key === "Escape") {
@@ -327,7 +328,7 @@ export function mountItemForm(container: HTMLElement, session: EditSession, opti
     switch (item.kind) {
       case "text":
         list.push(
-          textBox("Words", (i) => (i.kind === "text" ? i.text : ""), (text) => session.setItemWords(text), { multiline: true, hint: "Press Ctrl+Enter or leave the box to enter the words." }),
+          textBox("Words", (i) => (i.kind === "text" ? i.text : ""), (text) => session.setItemWords(text), { multiline: true, hint: keyWords("Press Ctrl+Enter or leave the box to enter the words.") }),
           textBox(
             "Size (% of the picture's height)",
             (i) => (i.kind === "text" ? showPercent(i.fontSizeBp) : ""),
@@ -384,7 +385,7 @@ export function mountItemForm(container: HTMLElement, session: EditSession, opti
         list.push(
           textBox("What the zoom shows", (i) => (i.kind === "zoom" ? i.description : ""), (text) => session.setItemZoom({ description: text }), {
             multiline: true,
-            hint: "Said to someone who cannot see the picture, such as: The toolbar at the top. Needed for every zoom. Press Ctrl+Enter or leave the box to enter it.",
+            hint: keyWords("Said to someone who cannot see the picture, such as: The toolbar at the top. Needed for every zoom. Press Ctrl+Enter or leave the box to enter it."),
           }),
           textBox(
             "Time to move in and out (seconds)",

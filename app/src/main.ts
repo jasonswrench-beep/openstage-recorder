@@ -15,6 +15,8 @@ import { QuickRecord, trayWords } from "./quickrecord.ts";
 import { mountRecorderView } from "./recorderview.ts";
 import { loadSettings, saveSettings, type StoredSettings } from "./settings.ts";
 import { appStateWords, helpScreen } from "./shell.ts";
+import { hotkeyWords } from "./platform.ts";
+import { DEFAULT_HOTKEYS } from "./recorder.ts";
 import { uiIcon, type UiIconName } from "./uiicons.gen.ts";
 
 async function main(): Promise<void> {
@@ -79,7 +81,7 @@ async function main(): Promise<void> {
   const main = h("main", { id: "app-main", class: "app-main", tabindex: "-1" }, statusHost, ...panels.values());
   const footer = h("footer", { class: "app-footer" },
     h("span", {}, uiIcon(document, "shield-check"), "Recordings stay on this computer. No account."),
-    h("span", {}, uiIcon(document, "keyboard"), "Ctrl+Shift+F11 stops a recording from any program"));
+    h("span", {}, uiIcon(document, "keyboard"), `${hotkeyWords(DEFAULT_HOTKEYS.find((k) => k.id === "stop")?.keys ?? "Ctrl+Shift+F11")} stops a recording from any program`));
   app.replaceChildren(header, tabRow, main, footer);
   panels.get("help")!.replaceChildren(helpScreen(backend));
   document.documentElement.lang = "en";

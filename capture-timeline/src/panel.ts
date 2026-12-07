@@ -30,6 +30,7 @@ import { COMMANDS, commandFor, isTextField } from "./commands.ts";
 import { h, nextId, type Attrs } from "./dom.ts";
 import type { EditSession, Outcome } from "./session.ts";
 import { WEBCAM_SIZES, WEBCAM_WHERES } from "./webcam-place.ts";
+import { ariaWords, keyWords } from "./keywords.ts";
 
 export interface PanelOptions {
   /** Where messages are said. Without it the panel makes its own line at the top. */
@@ -113,7 +114,7 @@ export function mountClipList(container: HTMLElement, session: EditSession, opti
   const buttons = new Map<string, HTMLButtonElement>();
   const commandGroup = h("div", { class: "os-cl-commands", role: "group", "aria-labelledby": `${id}-commands-title` });
   for (const command of COMMANDS) {
-    const button = h("button", { type: "button", class: "os-cl-button", "aria-keyshortcuts": command.aria }, command.label, h("kbd", { class: "os-cl-key", "aria-hidden": "true" }, command.key));
+    const button = h("button", { type: "button", class: "os-cl-button", "aria-keyshortcuts": ariaWords(command.aria) }, command.label, h("kbd", { class: "os-cl-key", "aria-hidden": "true" }, keyWords(command.key)));
     button.addEventListener("click", () => run(command.run(session), command.readout === true));
     buttons.set(command.id, button);
     commandGroup.append(button);
@@ -234,7 +235,7 @@ export function mountClipList(container: HTMLElement, session: EditSession, opti
     { class: "os-cl-help" },
     h("summary", {}, "Keyboard shortcuts for the list"),
     h("p", {}, "The list and the playhead take these keys. Letters work when the list or the playhead has focus, not inside a text box. Split, trim, delete and mute act on every chosen row; the other commands on one."),
-    h("dl", {}, ...helpRows.flatMap(([keys, what]) => [h("dt", {}, keys), h("dd", {}, what)])),
+    h("dl", {}, ...helpRows.flatMap(([keys, what]) => [h("dt", {}, keyWords(keys)), h("dd", {}, keyWords(what))])),
   );
 
   const playheadGroup = h(
@@ -375,7 +376,7 @@ export function mountClipList(container: HTMLElement, session: EditSession, opti
       manyNote.textContent =
         count > 1
           ? `${count} rows are chosen, so there is no form. Split, trim, delete and mute act on all of them. Press Escape to keep just ${details.name}, and edit its name and times here.`
-          : `${details.name} has the focus but is not the chosen row, so there is no form. Press Ctrl+Space to choose it, or Escape to keep just it.`;
+          : keyWords(`${details.name} has the focus but is not the chosen row, so there is no form. Press Ctrl+Space to choose it, or Escape to keep just it.`);
       manyNote.hidden = false;
       timeFields.hidden = true;
       trackField.hidden = true;

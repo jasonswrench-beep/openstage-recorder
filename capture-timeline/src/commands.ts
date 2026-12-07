@@ -22,7 +22,9 @@ export interface Command {
 const isKey = (e: KeyboardEvent, key: string, shift = false): boolean =>
   e.key.toLowerCase() === key && e.shiftKey === shift && !e.ctrlKey && !e.metaKey && !e.altKey;
 
-const withAlt = (e: KeyboardEvent, key: string): boolean => e.key.toLowerCase() === key && e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey;
+// On a Mac, Option with a letter types a symbol (Option+X gives "≈"), so the letter's place on the keyboard (e.code) counts too.
+const withAlt = (e: KeyboardEvent, key: string): boolean =>
+  (e.key.toLowerCase() === key || e.code === `Key${key.toUpperCase()}`) && e.altKey && !e.shiftKey && !e.ctrlKey && !e.metaKey;
 
 const plainDelete = (e: KeyboardEvent): boolean =>
   (e.key === "Delete" || e.key === "Backspace") && !e.ctrlKey && !e.metaKey && !e.altKey;
