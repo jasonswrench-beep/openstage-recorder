@@ -23,3 +23,6 @@
 *.docx binary
 *.zip binary
 *.bmp binary
+
+# Mac double-click scripts must keep Unix line endings, or the Mac cannot run them.
+*.command text eol=lf
